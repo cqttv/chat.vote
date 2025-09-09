@@ -1,10 +1,10 @@
 let elements = {
   //modals
-  loginExpiredModal: document.getElementById("loginExpiredModal"),
   fancyRaffleModal: document.getElementById("fancyRaffleModal"),
   claw: document.getElementById("claw"),
   slot: document.getElementById("slot"),
   fancyRaffleWinner: document.getElementById("fancyRaffleWinner"),
+
   status: document.getElementById("status"),
   //raffle
   enableRaffle: document.getElementById("enableRaffle"),
@@ -15,13 +15,6 @@ let elements = {
   raffleUsers: document.getElementById("raffleUsers"),
   entrants: document.getElementById("entrants"),
   raffleOutput: document.getElementById("raffleOutput"),
-  extraTimerDiv: document.getElementById("extraTimerDiv"),
-  extraTimerMins: document.getElementById("extraTimerMins"),
-  startExtraTimer: document.getElementById("startExtraTimer"),
-  stopExtraTimer: document.getElementById("stopExtraTimer"),
-  unpauseExtraTimer: document.getElementById("unpauseExtraTimer"),
-  pauseExtraTimer: document.getElementById("pauseExtraTimer"),
-  extraCountdown: document.getElementById("extraCountdown"),
 
   //settings
   raffleCommand: document.getElementById("raffleCommand"),
@@ -66,11 +59,6 @@ let elements = {
   animateDrawing: document.getElementById("animateDrawing"),
   useTwitchPFP: document.getElementById("useTwitchPFP"),
 
-  //timers
-  autoRerollEnabled: document.getElementById("autoRerollEnabled"),
-  rerollTimerValueMinutes: document.getElementById("rerollTimerValueMinutes"),
-  extraTimerEnabled: document.getElementById("extraTimerEnabled"),
-
 
   linkPreviewThumbnailsEnabled: document.getElementById("linkPreviewThumbnailsEnabled"),
   refreshWarningEnabled: document.getElementById("refreshWarningEnabled"),
@@ -91,12 +79,8 @@ let client;
 let raffle_users = [];
 let raffle_tickets = [];
 let raffle_open;
-let extraTimer;
-let timer_raffle;
-let currentTime = 0;
 let rafflePopover;
-let loginButton;
-let loginExpiredModal, fancyRaffleModal;
+let fancyRaffleModal;
 let currentRaffleWinner = "";
 let raffleWinners = [];
 let settingsOffcanvas;
@@ -110,7 +94,7 @@ const CHANNEL_ID = "134522528";
 
 let RAFFLES = {
   raffleCommand: "!join",
-  removeWinner: true,
+  removeWinner: false,
   allowPlebs: true,
   allowFollowers: true,
   allowSubs: true,
@@ -138,9 +122,6 @@ let RAFFLES = {
   splitTiers: false,
   animateDrawing: true,
   useTwitchPFP: false,
-  autoRerollEnabled: false,
-  rerollTimerValueMinutes: 0,
-  extraTimerEnabled: false,
   linkPreviewThumbnailsEnabled: false,
   refreshWarningEnabled: false,
 };
@@ -183,9 +164,6 @@ async function refreshData() {
   RAFFLES.splitTiers = elements.splitTiers.checked ?? false;
   RAFFLES.animateDrawing = elements.animateDrawing.checked ?? true;
   RAFFLES.useTwitchPFP = elements.useTwitchPFP.checked ?? false;
-  RAFFLES.autoRerollEnabled = elements.autoRerollEnabled.checked ?? false;
-  RAFFLES.rerollTimerValueMinutes = parseFloat(elements.rerollTimerValueMinutes.value) ?? 0;
-  RAFFLES.extraTimerEnabled = elements.extraTimerEnabled.checked ?? false;
   RAFFLES.linkPreviewThumbnailsEnabled = elements.linkPreviewThumbnailsEnabled.checked ?? false;
   RAFFLES.refreshWarningEnabled = elements.refreshWarningEnabled.checked ?? false;
   elements.raffleCommandButton.innerHTML = RAFFLES.raffleCommand || "!join";
@@ -235,16 +213,9 @@ function load_localStorage() {
     elements.splitTiers.checked = RAFFLES.splitTiers ?? false;
     elements.animateDrawing.checked = RAFFLES.animateDrawing ?? true;
     elements.useTwitchPFP.checked = RAFFLES.useTwitchPFP ?? false;
-    elements.autoRerollEnabled.checked = RAFFLES.autoRerollEnabled ?? false;
-    elements.rerollTimerValueMinutes.disabled = !elements.autoRerollEnabled.checked;
-    elements.rerollTimerValueMinutes.value = parseFloat(RAFFLES.rerollTimerValueMinutes) || 0;
-    elements.extraTimerEnabled.checked = RAFFLES.extraTimerEnabled ?? false;
     elements.linkPreviewThumbnailsEnabled.checked = RAFFLES.linkPreviewThumbnailsEnabled ?? false;
     elements.refreshWarningEnabled.checked = RAFFLES.refreshWarningEnabled ?? false;
 
-    if (RAFFLES.extraTimerEnabled) {
-      showExtraTimer();
-    }
     splitTiers(RAFFLES.splitTiers);
     updateWhoCanJoin();
   }
@@ -1098,16 +1069,9 @@ window.onload = function () {
   enableTooltips();
   enablePopovers();
 
-  let resetSettingsPopover = new bootstrap.Popover("#resetSettingsPopover", {
-    trigger: "focus",
-    html: true,
-    sanitize: false,
-    container: ".offcanvas-body",
-  });
 
   rafflePopover = new bootstrap.Popover(elements.enableRaffle);
 
-  loginExpiredModal = new bootstrap.Modal(elements.loginExpiredModal);
   fancyRaffleModal = new bootstrap.Modal(elements.fancyRaffleModal);
 
   settingsOffcanvas = new bootstrap.Offcanvas(elements.settingsOffcanvas);
@@ -1125,11 +1089,6 @@ window.onload = function () {
     }
   });
 
-  elements.channelName.addEventListener("keydown", (event) => {
-    if (event.key === "Enter") {
-      connect();
-    }
-  });
   elements.raffleCommand.addEventListener("keydown", (event) => {
     if (event.key === "Enter") {
       saveSettings();
@@ -1198,10 +1157,10 @@ window.onload = function () {
   };
 
   tickSound = new Howl({
-    src: ["/raffles/tick.mp3"],
+    src: ["../assets/tick.mp3"],
   });
   revealSound = new Howl({
-    src: ["/raffles/reveal.mp3"],
+    src: ["../assets/reveal.mp3"],
   });
 
 }; //onload
